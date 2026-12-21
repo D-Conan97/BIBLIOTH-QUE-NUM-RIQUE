@@ -1,0 +1,53 @@
+.genre-card {
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    border: 2px solid #e9ecef;
+    position: relative;
+    user-select: none;
+}
+
+.genre-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+    border-color: #b6d4fe;
+}
+
+.genre-emoji {
+    font-size: 2.2rem;
+    line-height: 1;
+}
+
+.genre-check-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: #0d6efd;
+    color: #fff;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.btn-check:checked + .genre-card {
+    border-color: #0d6efd;
+    background-color: #eef5ff;
+    box-shadow: 0 0.35rem 0.9rem rgba(13, 110, 253, 0.15);
+}
+
+.btn-check:checked + .genre-card .genre-check-badge {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.btn-check:disabled + .genre-card:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: #e9ecef;
+}

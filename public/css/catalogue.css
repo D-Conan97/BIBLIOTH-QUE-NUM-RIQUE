@@ -1,0 +1,32 @@
+.livre-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background: #fff;
+}
+
+.livre-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* Zoom léger sur la couverture */
+.livre-card img {
+    transition: transform 0.3s ease;
+}
+
+.livre-card:hover img {
+    transform: scale(1.05);
+}
+
+/* Désactive l'animation pour les personnes qui préfèrent moins de mouvement */
+@media (prefers-reduced-motion: reduce) {
+    .livre-card,
+    .livre-card img {
+        transition: none;
+    }
+    .livre-card:hover,
+    .livre-card:hover img {
+        transform: none;
+    }
+}
