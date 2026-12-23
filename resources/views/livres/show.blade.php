@@ -19,32 +19,52 @@
             <div class="alert alert-success">{{ session('successMsg') }}</div>
         @endif
 
+        @if ($errors->any())
+            <div class="alert alert-danger">{{ $errors->first() }}</div>
+        @endif
+
         <div class="card border-0 shadow-sm rounded-3">
             <div class="card-body p-4 p-md-5">
                 <div class="row g-4">
                     <div class="col-md-4 text-center">
+                        @php
+                            $depotCover = $livre->livreDepose?->cover_url ?? $livre->depot?->cover_url ?? null;
+                            $depotCoverSrc = null;
+
+                            if (!empty($depotCover)) {
+                                $depotCoverSrc = \Illuminate\Support\Str::startsWith($depotCover, ['http://', 'https://', '/storage/'])
+                                    ? $depotCover
+                                    : asset('storage/' . ltrim($depotCover, '/'));
+                            }
+                        @endphp
+
                         @if ($livre->livreImporte)
                             @php
                                 $idGutenberg = $livre->livreImporte->id_archive;
                             @endphp
                             <img src="https://www.gutenberg.org/cache/epub/{{ $idGutenberg }}/pg{{ $idGutenberg }}.cover.medium.jpg"
-                                alt="Couverture de {{ $livre->titre }}"
-                                class="img-fluid rounded shadow-sm js-book-cover"
-                                style="max-height: 360px; object-fit: cover;">
+                                 alt="Couverture de {{ $livre->titre }}"
+                                 class="img-fluid rounded shadow-sm js-book-cover"
+                                 style="max-height: 360px; object-fit: cover;">
+                        @elseif ($depotCoverSrc)
+                            <img src="{{ $depotCoverSrc }}"
+                                 alt="Couverture de {{ $livre->titre }}"
+                                 class="img-fluid rounded shadow-sm js-book-cover"
+                                 style="max-height: 360px; object-fit: cover;">
                         @else
                             <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center"
-                                style="height: 320px;">
+                                 style="height: 320px;">
                                 <span class="fs-5 fw-semibold">Livre déposé</span>
                             </div>
                         @endif
-                 <!-- #region --></div>
+                    </div>
 
                     <div class="col-md-8">
                         <div class="d-flex gap-2 mb-2">
                             <span class="badge bg-secondary">{{ strtoupper($livre->langue ?? 'FR') }}</span>
-                           <span class="badge bg-light text-dark border">
-    {{ $livre->livreImporte ? 'GUTENDEX' : 'UTILISATEUR' }}
-</span>
+                            <span class="badge bg-light text-dark border">
+                                {{ $livre->livreImporte ? 'GUTENDEX' : 'UTILISATEUR' }}
+                            </span>
                             @if ($livre->annee_publication)
                                 <span class="badge bg-info-subtle text-info-emphasis">{{ $livre->annee_publication }}</span>
                             @endif
@@ -99,6 +119,15 @@
                                     <button type="submit" class="btn btn-success">Télécharger</button>
                                 </form>
 
+                                @if ($livre->livreDepose && (int) $livre->livreDepose->id_deposant === (int) auth()->user()->id_user)
+                                    <form action="{{ route('livres.depot.destroy', $livre->id_livre) }}"
+                                          method="POST"
+                                          data-confirm="Retirer définitivement ce livre déposé ?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-outline-danger">Retirer mon dépôt</button>
+                                    </form>
+                                @endif
                             </div>
                         @endauth
                     </div>
@@ -106,6 +135,7 @@
             </div>
         </div>
     </div>
+
     <script src="{{ asset('js/app-alerts.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/interactions.js') }}"></script>

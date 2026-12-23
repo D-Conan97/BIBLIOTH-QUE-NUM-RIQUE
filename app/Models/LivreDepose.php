@@ -20,6 +20,7 @@ class LivreDepose extends Model
         'id_moderateur',
         'date_decision',
         'motif_refus',
+        'cover_url',
     ];
 
     public function livre(): BelongsTo

@@ -37,6 +37,6 @@ class PreferenceController extends Controller
         // Met à jour la table pivot CHOISIR
         $request->user()->genresChoisis()->sync($data['genres']);
 
-        return redirect()->route('livres.index')->with('successMsg', 'Vos genres préférés ont été enregistrés.');
+        return redirect()->route('dashboard')->with('successMsg', 'Vos genres préférés ont été enregistrés.');
     }
 }

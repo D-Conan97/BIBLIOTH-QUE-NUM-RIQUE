@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BibliothequeController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LivreController;
 use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\PreferenceController;
@@ -11,9 +12,11 @@ use Illuminate\Support\Facades\Route;
 
 // Page d'accueil
 Route::get('/', function () {
-    return auth()->check()
-        ? redirect()->route('livres.index')
-        : redirect()->route('register');
+    if (! auth()->check()) {
+        return redirect()->route('register');
+    }
+
+    return redirect()->route('dashboard');
 });
 
 // Authentification
@@ -26,8 +29,10 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 // Catalogue public (lecture)
 Route::get('/livres', [LivreController::class, 'index'])->name('livres.index');
 
-// Espace connecté (profil, préférences, bibliothèque, dépôt, modération, recommandations)
+// Espace connecté (profil, préférences, bibliothèque, dépôt, recommandations)
 Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
     // Profil utilisateur
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -40,23 +45,30 @@ Route::middleware('auth')->group(function () {
     // Gestion des livres (routes statiques avant /{id})
     Route::get('/livres/create', [LivreController::class, 'create'])->name('livres.create');
     Route::post('/livres', [LivreController::class, 'store'])->name('livres.store');
+    Route::get('/livres/{id}/edit', [LivreController::class, 'edit'])->name('livres.edit');
+    Route::put('/livres/{id}', [LivreController::class, 'update'])->name('livres.update');
     Route::delete('/livres/{id}', [LivreController::class, 'destroy'])->name('livres.destroy');
+    Route::delete('/livres/{id}/depot', [LivreController::class, 'destroyDepot'])->name('livres.depot.destroy');
 
     // Bibliothèque personnelle & interactions
     Route::get('/ma-bibliotheque', [BibliothequeController::class, 'index'])->name('bibliotheque.index');
     Route::delete('/ma-bibliotheque/lecture/{id}', [BibliothequeController::class, 'removeLecture'])->name('bibliotheque.lecture.destroy');
-    Route::delete('/ma-bibliotheque/favoris/{id}', [BibliothequeController::class, 'removeFavori'])->name('bibliotheque.favori.destroy');
+     Route::delete('/ma-bibliotheque/favoris/{id}', [BibliothequeController::class, 'removeFavori'])->name('bibliotheque.favori.destroy');
     Route::post('/livres/{id}/favori', [BibliothequeController::class, 'toggleFavori'])->name('livres.favori');
     Route::post('/livres/{id}/lecture', [BibliothequeController::class, 'setStatutLecture'])->name('livres.lecture');
     Route::post('/livres/{id}/telecharger', [BibliothequeController::class, 'telecharger'])->name('livres.telecharger');
-
-    // Modération (contrôle admin dans ModerationController)
-    Route::get('/moderation', [ModerationController::class, 'index'])->name('moderation.index');
-    Route::post('/moderation/{id}/accepter', [ModerationController::class, 'accepter'])->name('moderation.accepter');
-    Route::post('/moderation/{id}/refuser', [ModerationController::class, 'refuser'])->name('moderation.refuser');
-
+ 
     // Recommandations
     Route::get('/recommandations', [RecommandationController::class, 'index'])->name('recommandations.index');
+});
+
+// Modération (réservée aux administrateurs authentifiés)
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/moderation', [ModerationController::class, 'index'])->name('moderation.index');
+    Route::get('/moderation/{id}', [ModerationController::class, 'show'])->name('moderation.show');
+    Route::get('/moderation/livres/{id}/pdf', [ModerationController::class, 'voirPdf'])->name('moderation.pdf');
+    Route::post('/moderation/{id}/accepter', [ModerationController::class, 'accepter'])->name('moderation.accepter');
+    Route::post('/moderation/{id}/refuser', [ModerationController::class, 'refuser'])->name('moderation.refuser');
 });
 
 // Détail d'un livre (placé après /livres/create)

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modifier un livre</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
 </head>
@@ -18,9 +19,23 @@
         </div>
     @endif
 
-    <form action="{{ route('livres.update', $livre->id_livre) }}" method="POST">
+    <form action="{{ route('livres.update', $livre->id_livre) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
+
+        @if ($livre->livreDepose)
+            <div class="mb-3">
+                <label for="cover" class="form-label">Nouvelle couverture (JPG, PNG ou WEBP)</label>
+                @if ($livre->livreDepose->cover_url)
+                    <div class="mb-2">
+                        <img src="{{ asset('storage/' . preg_replace('#^/?storage/#', '', $livre->livreDepose->cover_url)) }}"
+                             alt="Couverture actuelle" class="img-thumbnail" style="max-height: 180px;">
+                    </div>
+                @endif
+                <input type="file" name="cover" id="cover" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+                <div class="form-text">Laissez vide pour garder l’image actuelle.</div>
+            </div>
+        @endif
 
         <div class="mb-3">
             <label for="titre" class="form-label">Titre</label>
@@ -41,16 +56,20 @@
                 <label for="annee_publication" class="form-label">Année de publication</label>
                 <input type="number" name="annee_publication" id="annee_publication" class="form-control" value="{{ old('annee_publication', $livre->annee_publication) }}">
             </div>
+            @if (auth()->user()->administrateur()->exists())
             <div class="col-md-4 mb-3">
                 <label for="format" class="form-label">Format</label>
                 <input type="text" name="format" id="format" class="form-control" value="{{ old('format', $livre->format) }}">
             </div>
+            @endif
         </div>
 
+        @if (auth()->user()->administrateur()->exists())
         <div class="mb-3">
             <label for="fichier_url" class="form-label">URL du fichier</label>
             <input type="text" name="fichier_url" id="fichier_url" class="form-control" value="{{ old('fichier_url', $livre->fichier_url) }}">
         </div>
+        @endif
 
         @php
             $selectedGenres = old('genres', $livre->genres->pluck('id_genre')->all());

@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Afficher / masquer le mot de passe
     document.querySelectorAll('.toggle-password').forEach(button => {
         button.addEventListener('click', function () {
             const targetId = this.getAttribute('data-target');
@@ -8,12 +7,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const isPassword = input.type === 'password';
             input.type = isPassword ? 'text' : 'password';
-            this.textContent = isPassword ? '🙈' : '👁️';
+            this.querySelector('.icon-show').classList.toggle('d-none', isPassword);
+            this.querySelector('.icon-hide').classList.toggle('d-none', !isPassword);
             this.setAttribute('aria-label', isPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
         });
     });
 
-    // 2. Vérification en direct de la confirmation du mot de passe (sur register.blade.php)
+   
     const password = document.getElementById('password');
     const confirmPassword = document.getElementById('password_confirmation');
     const feedback = document.getElementById('password-match-feedback');

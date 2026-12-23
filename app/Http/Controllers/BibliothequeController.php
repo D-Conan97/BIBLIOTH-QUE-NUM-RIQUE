@@ -15,21 +15,22 @@ class BibliothequeController extends Controller
     {
         $idUser = $request->user()->id_user;
 
-        $listeLecture = DB::table('LIRE')
-            ->join('LIVRE', 'LIRE.id_livre', '=', 'LIVRE.id_livre')
-            ->leftJoin('LIVRE_IMPORTE', 'LIVRE.id_livre', '=', 'LIVRE_IMPORTE.id_livre')
-            ->where('LIRE.id_user', $idUser)
-            ->select('LIVRE.*', 'LIRE.statut_lecture', 'LIVRE_IMPORTE.id_archive')
-            ->get();
+            $listeLecture = DB::table('LIRE')
+        ->join('LIVRE', 'LIRE.id_livre', '=', 'LIVRE.id_livre')
+        ->leftJoin('LIVRE_IMPORTE', 'LIVRE.id_livre', '=', 'LIVRE_IMPORTE.id_livre')
+        ->leftJoin('LIVRE_DEPOSE', 'LIVRE.id_livre', '=', 'LIVRE_DEPOSE.id_livre')
+        ->where('LIRE.id_user', $idUser)
+        ->select('LIVRE.*', 'LIRE.statut_lecture', 'LIVRE_IMPORTE.id_archive', 'LIVRE_DEPOSE.cover_url')
+        ->get();
 
-        $favoris = DB::table('FAVORISER')
-            ->join('LIVRE', 'FAVORISER.id_livre', '=', 'LIVRE.id_livre')
-            ->leftJoin('LIVRE_IMPORTE', 'LIVRE.id_livre', '=', 'LIVRE_IMPORTE.id_livre')
-            ->where('FAVORISER.id_user', $idUser)
-            ->select('LIVRE.*', 'FAVORISER.date_fav', 'LIVRE_IMPORTE.id_archive')
-            ->orderByDesc('FAVORISER.date_fav')
-            ->get();
-
+    $favoris = DB::table('FAVORISER')
+        ->join('LIVRE', 'FAVORISER.id_livre', '=', 'LIVRE.id_livre')
+        ->leftJoin('LIVRE_IMPORTE', 'LIVRE.id_livre', '=', 'LIVRE_IMPORTE.id_livre')
+        ->leftJoin('LIVRE_DEPOSE', 'LIVRE.id_livre', '=', 'LIVRE_DEPOSE.id_livre')
+        ->where('FAVORISER.id_user', $idUser)
+        ->select('LIVRE.*', 'FAVORISER.date_fav', 'LIVRE_IMPORTE.id_archive', 'LIVRE_DEPOSE.cover_url')
+        ->orderByDesc('FAVORISER.date_fav')
+        ->get();
         return view('bibliotheque.index', compact('listeLecture', 'favoris'));
     }
 
@@ -104,10 +105,8 @@ class BibliothequeController extends Controller
     }
 public function removeLecture(Request $request, int $id): RedirectResponse
 {
-    $idUser = $request->user()->id_user;
-
     DB::table('LIRE')
-        ->where('id_user', $idUser)
+        ->where('id_user', $request->user()->id_user)
         ->where('id_livre', $id)
         ->delete();
 
@@ -116,14 +115,12 @@ public function removeLecture(Request $request, int $id): RedirectResponse
 
 public function removeFavori(Request $request, int $id): RedirectResponse
 {
-    $idUser = $request->user()->id_user;
-
     DB::table('FAVORISER')
-        ->where('id_user', $idUser)
+        ->where('id_user', $request->user()->id_user)
         ->where('id_livre', $id)
         ->delete();
 
-    return back()->with('successMsg', 'Livre retiré de vos favoris.');
+    return back()->with('successMsg', 'Livre retiré des favoris.');
 }
     // Enregistrer la dernière date de téléchargement (TELECHARGER - RG11)
     public function telecharger(Request $request, int $id): RedirectResponse

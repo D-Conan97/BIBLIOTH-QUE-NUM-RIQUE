@@ -54,10 +54,11 @@
                             </div>
 
                             <div class="mb-4">
-                                <label for="password_confirmation" class="form-label fw-medium">Confirmer le mot de passe</label>
-                                <input type="password" class="form-control" id="password_confirmation" name="password_confirmation"
-                                       placeholder="••••••••" required>
-                            </div>
+                            <label for="password_confirmation" class="form-label fw-medium">Confirmer le mot de passe</label>
+                            <input type="password" class="form-control" id="password_confirmation" name="password_confirmation"
+                                placeholder="••••••••" required>
+                            <div id="password-match-feedback" class="form-text"></div>
+                        </div>
 
                             <div class="d-grid">
                                 <button type="submit" class="btn btn-primary btn-lg">S'inscrire</button>
@@ -74,7 +75,7 @@
             </div>
         </div>
     </div>
-
+    <script src="{{ asset('js/auth.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // 1. Auto-soumission des filtres au changement
     const filterForm = document.querySelector('form[action*="/livres"]');
     if (filterForm) {
-        const autoSubmitFields = filterForm.querySelectorAll('#genre, #langue, #preferences');
+        const autoSubmitFields = filterForm.querySelectorAll('#genre, #langue');
         autoSubmitFields.forEach(field => {
             field.addEventListener('change', function () {
                 filterForm.submit();

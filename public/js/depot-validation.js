@@ -16,8 +16,10 @@ document.addEventListener('DOMContentLoaded', function () {
             errors.push('Le titre doit contenir au moins 2 caractères.');
         }
 
-        if (selectedGenres.length === 0) {
-            errors.push('Veuillez sélectionner au moins un genre (RG3).');
+        const nouveauGenre = document.getElementById('nouveau_genre').value.trim();
+
+        if (selectedGenres.length === 0 && nouveauGenre === '') {
+            errors.push('Veuillez choisir un genre ou en saisir un nouveau.');
         }
 
         if (annee !== '') {

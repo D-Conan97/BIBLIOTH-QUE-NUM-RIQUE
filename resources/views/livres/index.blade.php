@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catalogue &amp; Lecture - Bibliothèque Numérique</title>
+    <link href="{{ asset('css/catalogue.css') }}" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
@@ -15,7 +16,6 @@
             <div class="alert alert-success">{{ session('successMsg') }}</div>
         @endif
 
-        {{-- Barre de filtres identique à read.php --}}
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body">
                 <form method="GET" action="{{ route('livres.index') }}" class="row g-3 align-items-end">
@@ -55,16 +55,31 @@
             </div>
         </div>
 
-        {{-- Grille de livres --}}
         @if ($livres->isEmpty())
             <div class="alert alert-info">Aucun livre ne correspond à vos critères pour le moment.</div>
         @else
             <div class="row row-cols-1 row-cols-md-3 g-4">
                 @foreach ($livres as $livre)
+                    @php
+                        $depotCover = $livre->livreDepose?->cover_url ?? $livre->depot?->cover_url ?? null;
+                        $depotCoverSrc = null;
+
+                        if (!empty($depotCover)) {
+                            $depotCoverSrc = \Illuminate\Support\Str::startsWith($depotCover, ['http://', 'https://', '/storage/'])
+                                ? $depotCover
+                                : asset('storage/' . ltrim($depotCover, '/'));
+                        }
+                    @endphp
+
                     <div class="col">
-                        <div class="card h-100 border-0 shadow-sm">
+                        <div class="card livre-card h-100 border-0">
                             @if ($livre->livreImporte)
                                 <img src="https://www.gutenberg.org/cache/epub/{{ $livre->livreImporte->id_archive }}/pg{{ $livre->livreImporte->id_archive }}.cover.medium.jpg"
+                                     class="card-img-top"
+                                     alt="{{ $livre->titre }}"
+                                     style="height: 220px; object-fit: cover;">
+                            @elseif ($depotCoverSrc)
+                                <img src="{{ $depotCoverSrc }}"
                                      class="card-img-top"
                                      alt="{{ $livre->titre }}"
                                      style="height: 220px; object-fit: cover;">

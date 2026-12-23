@@ -35,14 +35,24 @@
                             </div>
 
                             <div class="mb-3">
-                            <label for="password" class="form-label">Mot de passe</label>
-                            <div class="input-group">
-                                <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
-                                <button type="button" class="btn btn-outline-secondary toggle-password" data-target="password" aria-label="Afficher le mot de passe">
-                                    👁️
-                                </button>
+                                <label for="password" class="form-label fw-medium">Mot de passe</label>
+                                <div class="position-relative">
+                                    <input type="password" class="form-control pe-5" id="password" name="password" placeholder="••••••••" required>
+                                    <button type="button"
+                                            class="btn btn-link text-secondary position-absolute top-50 end-0 translate-middle-y px-3 py-1 toggle-password"
+                                            data-target="password" aria-label="Afficher le mot de passe">
+                                        <svg class="icon-show" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+                                            <circle cx="12" cy="12" r="3"/>
+                                        </svg>
+                                        <svg class="icon-hide d-none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+                                            <circle cx="12" cy="12" r="3"/>
+                                            <path d="M4 20L20 4"/>
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
 
                             <div class="d-grid">
                                 <button type="submit" class="btn btn-primary btn-lg">Se connecter</button>

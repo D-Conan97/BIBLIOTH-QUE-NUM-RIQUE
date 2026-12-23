@@ -11,6 +11,8 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    private const ADMIN_EMAIL_PATTERN = '/^admin.*@biblio\.com$/i';
+
     public function showLogin(): View
     {
         return view('auth.login');
@@ -29,11 +31,16 @@ class AuthController extends Controller
         ])) {
             $request->session()->regenerate();
 
-            if (Auth::user()->genresChoisis()->count() === 0) {
-            return redirect()->route('preferences.genres');
+            $user = $request->user();
+
+            // Lecteur sans genres : il les choisit d'abord
+            if ($user && ! $user->administrateur()->exists() && $user->genresChoisis()->count() === 0) {
+                return redirect()->route('preferences.genres');
+            }
+
+            return redirect()->route('dashboard')
+                ->with('successMsg', 'Connexion réussie.');
         }
-        return redirect()->route('livres.index')->with('successMsg', 'Connexion réussie.');
-                }
 
         return back()
             ->withErrors(['email' => 'Identifiants invalides.'])
@@ -48,24 +55,43 @@ class AuthController extends Controller
     public function register(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'nom' => ['required', 'string', 'max:100'],
-            'prenom' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:190', 'unique:UTILISATEUR,email'],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
-        ]);
+    'nom' => ['required', 'string', 'max:100'],
+    'prenom' => ['required', 'string', 'max:100'],
+    'email' => ['required', 'email', 'max:190', 'unique:UTILISATEUR,email'],
+    'password' => ['required', 'string', 'min:6', 'confirmed'],
+], [
+    'email.unique' => 'Cet email est déjà utilisé. Essayez par exemple admin1@biblio.com.',
+]);
 
-        $user = User::create([
-            'nom' => $data['nom'],
-            'prenom' => $data['prenom'],
-            'email' => $data['email'],
-            'mot_de_passe' => Hash::make($data['password']),
-            'date_inscription' => now(),
-        ]);
+$user = User::create([
+    'nom' => $data['nom'],
+    'prenom' => $data['prenom'],
+    'email' => $data['email'],
+    'mot_de_passe' => Hash::make($data['password']),
+    'date_inscription' => now(),
+]);
 
-        Auth::login($user);
-        $request->session()->regenerate();
+$email = strtolower($data['email']);
+$isAdminEmail = (bool) preg_match('/^admin\d*@biblio\.com$/i', $email);
 
-        return redirect()->route('preferences.genres')->with('successMsg', 'Compte créé. Choisissez vos genres préférés.');
+if ($isAdminEmail) {
+    \Illuminate\Support\Facades\DB::table('ADMINISTRATEUR')->updateOrInsert(
+        ['id_user' => $user->id_user],
+        ['niveau_droits' => 'standard']
+    );
+
+    Auth::login($user);
+    $request->session()->regenerate();
+
+    return redirect()->route('dashboard')
+        ->with('successMsg', 'Compte administrateur créé.');
+}
+
+Auth::login($user);
+$request->session()->regenerate();
+
+return redirect()->route('preferences.genres')
+    ->with('successMsg', 'Compte créé. Choisissez vos genres préférés.');
     }
 
     public function logout(Request $request): RedirectResponse

@@ -1,9 +1,11 @@
 document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.alert-success').forEach(alert => {
-        setTimeout(() => {
-            alert.style.transition = 'opacity 0.5s ease';
-            alert.style.opacity = '0';
-            setTimeout(() => alert.remove(), 500);
+    document.querySelectorAll('.alert-success').forEach(function (alertBox) {
+        window.setTimeout(function () {
+            alertBox.style.transition = 'opacity 0.5s ease';
+            alertBox.style.opacity = '0';
+            window.setTimeout(function () {
+                alertBox.remove();
+            }, 500);
         }, 4000);
     });
 });
