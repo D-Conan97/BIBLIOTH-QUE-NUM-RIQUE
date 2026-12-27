@@ -7,8 +7,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\JsonResponse;
-  use Illuminate\Support\Facades\Storage;
-  use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ModerationController extends Controller
@@ -52,7 +52,7 @@ public function voirPdf(int $id): BinaryFileResponse
 
     $path = parse_url($fichierUrl, PHP_URL_PATH) ?: $fichierUrl;
     $cheminRelatif = ltrim(preg_replace('#^/?storage/#', '', $path), '/');
-
+    
     abort_unless(Storage::disk('public')->exists($cheminRelatif), 404, 'Fichier PDF absent sur le disque.');
 
     return response()->file(Storage::disk('public')->path($cheminRelatif), [
@@ -64,6 +64,7 @@ public function voirPdf(int $id): BinaryFileResponse
    
    public function accepter(Request $request, int $id): RedirectResponse|JsonResponse
     {
+        $this->checkAdmin($request);
         $depot = LivreDepose::where('id_livre', $id)->firstOrFail();
 
         DB::transaction(function () use ($request, $depot) {
@@ -98,6 +99,7 @@ public function voirPdf(int $id): BinaryFileResponse
             'motif_refus.required' => 'Le motif de refus est obligatoire.',
         ]);
 
+        $this->checkAdmin($request);
         $depot = LivreDepose::where('id_livre', $id)->firstOrFail();
 
         DB::transaction(function () use ($request, $depot, $validated) {

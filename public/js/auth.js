@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', function () {
+    //login affichage du mot de passe
     document.querySelectorAll('.toggle-password').forEach(button => {
         button.addEventListener('click', function () {
             const targetId = this.getAttribute('data-target');
@@ -13,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-   
+   //signin validation du mot de passe et confirmation
     const password = document.getElementById('password');
     const confirmPassword = document.getElementById('password_confirmation');
     const feedback = document.getElementById('password-match-feedback');

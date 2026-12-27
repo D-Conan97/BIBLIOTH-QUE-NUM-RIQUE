@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Confirmation avant toute action sensible (suppression, refus, etc.)
+    //  Confirmation avant toute action sensible (suppression, refus, etc.)
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
             const message = form.getAttribute('data-confirm') || 'Êtes-vous sûr de vouloir continuer ?';
@@ -9,19 +9,9 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 2. Validation côté client sur choisir-genre.blade.php (au moins 1 genre coché - RG2)
-    const genreForm = document.getElementById('form-choisir-genre');
-    if (genreForm) {
-        genreForm.addEventListener('submit', function (event) {
-            const checked = genreForm.querySelectorAll('input[name="genres[]"]:checked');
-            if (checked.length === 0) {
-                event.preventDefault();
-                window.alert('Veuillez sélectionner au moins un genre avant de continuer.');
-            }
-        });
-    }
+    
 
-    // 3. Validation du motif de refus sur moderation/index.blade.php (RG6)
+    // Validation du motif de refus sur moderation/index.blade.php 
     document.querySelectorAll('form.form-refus-depot').forEach(function (form) {
         form.addEventListener('submit', function (event) {
             const input = form.querySelector('input[name="motif_refus"]');
@@ -35,7 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 4. Anti double-soumission sur les formulaires validés
+    //  Anti double-soumission sur les formulaires validés
     document.querySelectorAll('form').forEach(function (form) {
         form.addEventListener('submit', function (event) {
             if (event.defaultPrevented) {
@@ -53,14 +43,4 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 5. Fallback si une couverture échoue au chargement
-    document.querySelectorAll('img.js-book-cover').forEach(function (img) {
-        img.addEventListener('error', function () {
-            if (img.dataset.fallbackApplied === 'true') {
-                return;
-            }
-            img.dataset.fallbackApplied = 'true';
-            img.classList.add('d-none');
-        }, { once: true });
-    });
 });

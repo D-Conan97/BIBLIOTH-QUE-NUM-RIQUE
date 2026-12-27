@@ -7,6 +7,7 @@ use App\Http\Controllers\LivreController;
 use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Middleware\EnsureGenresSelected;
 use App\Http\Controllers\RecommandationController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,11 +27,10 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Catalogue public (lecture)
-Route::get('/livres', [LivreController::class, 'index'])->name('livres.index');
+
 
 // Espace connecté (profil, préférences, bibliothèque, dépôt, recommandations)
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', EnsureGenresSelected::class])->group(function ()  {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Profil utilisateur
@@ -41,7 +41,8 @@ Route::middleware('auth')->group(function () {
     // Préférences / genres (onboarding)
     Route::get('/choisir-genre', [PreferenceController::class, 'showGenres'])->name('preferences.genres');
     Route::post('/choisir-genre', [PreferenceController::class, 'saveGenres'])->name('preferences.genres.save');
-
+    // Catalogue public (lecture)
+    Route::get('/livres', [LivreController::class, 'index'])->name('livres.index');
     // Gestion des livres (routes statiques avant /{id})
     Route::get('/livres/create', [LivreController::class, 'create'])->name('livres.create');
     Route::post('/livres', [LivreController::class, 'store'])->name('livres.store');
